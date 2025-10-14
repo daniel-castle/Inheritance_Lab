@@ -5,4 +5,8 @@ set(CMAKE_CXX_STANDARD 20)
 
 add_executable(Operator_Overload_Lab main.cpp
         BankAccount.h
-        BankAccount.cpp)
+        BankAccount.cpp
+        CheckingAccount.h
+        CheckingAccount.cpp
+        SavingsAccount.cpp
+        SavingsAccount.h)

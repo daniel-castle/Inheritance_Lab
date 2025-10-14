@@ -6,13 +6,10 @@ using namespace std;
 
 // Rule of Three
 
-// Default constructor - sets blank info and allocates balance on heap
-BankAccount::BankAccount()
-    : accountNumber(""), accountHolderName(""), balance(new double(0.0)) {}
+BankAccount::BankAccount() : accountNumber(""), accountHolderName(""), balance(new double(0.0)) {}
 
-// Parameterized constructor - sets info and allocates balance on heap
-BankAccount::BankAccount(const string& acctNum, const string& holder, double initialBalance)
-    : accountNumber(acctNum), accountHolderName(holder), balance(new double(0.0)) {
+BankAccount::BankAccount(const string& acctNum, const string& holder, double initialBalance) : accountNumber(acctNum)
+                        , accountHolderName(holder), balance(new double(0.0)) {
 
     if (initialBalance < 0.0) {
         cout << "[Error] Initial balance cannot be negative.\n";
@@ -22,40 +19,28 @@ BankAccount::BankAccount(const string& acctNum, const string& holder, double ini
     }
 }
 
-// Copy constructor - makes a new balance so both accounts have separate memory
-BankAccount::BankAccount(const BankAccount& other)
-    : accountNumber(other.accountNumber),
-      accountHolderName(other.accountHolderName),
-      balance(new double(*other.balance)) {}
+BankAccount::BankAccount(const BankAccount& other) : accountNumber(other.accountNumber),
+                        accountHolderName(other.accountHolderName), balance(new double(*other.balance)) {}
 
-// Copy assignment operator - copies data safely, checks for self-assignment
 BankAccount& BankAccount::operator=(const BankAccount& other) {
     if (this != &other) {
         accountNumber = other.accountNumber;
         accountHolderName = other.accountHolderName;
-        *balance = *other.balance; // copy value stored in other
+        *balance = *other.balance;
     }
     return *this;
 }
 
-// Destructor - releases the memory used for balance
 BankAccount::~BankAccount() {
     delete balance;
     balance = nullptr;
 }
 
 // Accessors / Mutator
-
-// Return account number
 string BankAccount::getAccountNumber() const { return accountNumber; }
-
-// Return account holder name
 string BankAccount::getAccountHolderName() const { return accountHolderName; }
-
-// Return balance value
 double BankAccount::getBalance() const { return *balance; }
 
-// Change account holder name
 void BankAccount::setAccountHolderName(const string& newName) {
     if (newName.empty()) {
         cout << "[Error] Name cannot be empty.\n";
@@ -64,50 +49,59 @@ void BankAccount::setAccountHolderName(const string& newName) {
     accountHolderName = newName;
 }
 
-// Operator Overloads
+// Protected helpers
+void BankAccount::addToBalance(double amount) { *balance += amount; }
 
-// Deposit money (+=)
+bool BankAccount::subtractFromBalance(double amount) {
+    if (amount > *balance) return false;
+    *balance -= amount;
+    return true;
+}
+
+// Core actions
+void BankAccount::deposit(double amount) {
+    *this += amount; // reuse operator+=
+}
+
+bool BankAccount::withdraw(double amount) {
+    if (amount <= 0.0) {
+        cout << "[Error] Withdrawal must be positive.\n";
+        return false;
+    }
+    if (!subtractFromBalance(amount)) {
+        cout << "[Error] Insufficient funds.\n";
+        return false;
+    }
+    return true;
+}
+
+// Operator Overloads
 BankAccount& BankAccount::operator+=(double amount) {
     if (amount <= 0.0) {
         cout << "[Error] Deposit must be positive.\n";
         return *this;
     }
-    *balance += amount;
+    addToBalance(amount);
     return *this;
 }
 
-// Withdraw money (-=)
 BankAccount& BankAccount::operator-=(double amount) {
-    if (amount <= 0.0) {
-        cout << "[Error] Withdrawal must be positive.\n";
-        return *this;
-    }
-    if (amount > *balance) {
-        cout << "[Error] Insufficient funds.\n";
-        return *this;
-    }
-    *balance -= amount;
+    withdraw(amount);
     return *this;
 }
 
-// Compare accounts by number
+// Comparisons
 bool BankAccount::operator==(const BankAccount& other) const {
     return accountNumber == other.accountNumber;
 }
-
-// Compare balances
 bool BankAccount::operator<(const BankAccount& other) const {
     return *balance < *other.balance;
 }
-
-// Compare balances
 bool BankAccount::operator>(const BankAccount& other) const {
     return *balance > *other.balance;
 }
 
-//  Static Utility Functions
-
-// Prints account info
+// Static utilities
 void BankAccount::printAccount(const BankAccount& a) {
     cout << "====================\n";
     cout << "Account #: " << a.accountNumber << '\n';
@@ -116,7 +110,6 @@ void BankAccount::printAccount(const BankAccount& a) {
     cout << "====================\n";
 }
 
-// Creates account using user input
 BankAccount BankAccount::createAccountFromInput() {
     string acct, name;
     double initial = 0.0;
@@ -128,9 +121,8 @@ BankAccount BankAccount::createAccountFromInput() {
     getline(cin, name);
 
     cout << "Enter initial balance (>= 0): ";
-
     if (!(cin >> initial)) {
-        cout << "[Erorr] Invalid number.\n";
+        cout << "[Error] Invalid number.\n";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
         initial = 0.0;
